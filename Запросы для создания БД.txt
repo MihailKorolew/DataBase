@@ -1,0 +1,66 @@
+-- =====================================================
+-- 1. Таблица документов (производственные документы)
+-- =====================================================
+CREATE TABLE tbl_work_list (
+    id SERIAL PRIMARY KEY,
+    author VARCHAR(255) NOT NULL,
+    number VARCHAR(100) NOT NULL,
+    date DATE NOT NULL,
+    content TEXT NOT NULL,
+    subdivision VARCHAR(255) NOT NULL,
+    type VARCHAR(100) NOT NULL
+);
+
+-- =====================================================
+-- 2. Таблица связей между документами (коэффициенты схожести)
+-- =====================================================
+CREATE TABLE tbl_shingl_cc (
+    first_id INTEGER NOT NULL,
+    second_id INTEGER NOT NULL,
+    percent DOUBLE PRECISION NOT NULL,
+    PRIMARY KEY (first_id, second_id),
+    FOREIGN KEY (first_id) REFERENCES tbl_work_list(id) ON DELETE CASCADE,
+    FOREIGN KEY (second_id) REFERENCES tbl_work_list(id) ON DELETE CASCADE
+);
+
+-- =====================================================
+-- 3. Таблица уникальных терминов (слов)
+-- =====================================================
+CREATE TABLE tbl_terms (
+    termin_id SERIAL PRIMARY KEY,
+    termins VARCHAR(255) NOT NULL
+);
+
+-- =====================================================
+-- 4. Таблица общих терминов между документами
+-- =====================================================
+CREATE TABLE tbl_terms_shingl (
+    first_id INTEGER NOT NULL,
+    second_id INTEGER NOT NULL,
+    precent DOUBLE PRECISION NOT NULL,
+    termin_id INTEGER NOT NULL,
+    PRIMARY KEY (first_id, second_id, termin_id),
+    FOREIGN KEY (first_id) REFERENCES tbl_work_list(id) ON DELETE CASCADE,
+    FOREIGN KEY (second_id) REFERENCES tbl_work_list(id) ON DELETE CASCADE,
+    FOREIGN KEY (termin_id) REFERENCES tbl_terms(termin_id) ON DELETE CASCADE
+);
+
+-- =====================================================
+-- 5. Таблица схожести между терминами (для словаря синонимов)
+-- =====================================================
+CREATE TABLE tbl_shingl_terms (
+    termin_id1 INTEGER NOT NULL,
+    termin_id2 INTEGER NOT NULL,
+    ind DOUBLE PRECISION NOT NULL,
+    PRIMARY KEY (termin_id1, termin_id2),
+    FOREIGN KEY (termin_id1) REFERENCES tbl_terms(termin_id) ON DELETE CASCADE,
+    FOREIGN KEY (termin_id2) REFERENCES tbl_terms(termin_id) ON DELETE CASCADE
+);
+
+-- =====================================================
+-- 6. Таблица словаря синонимов
+-- =====================================================
+CREATE TABLE tbl_dictionary (
+    term VARCHAR(255) PRIMARY KEY,
+    term_id TEXT NOT NULL
+);
